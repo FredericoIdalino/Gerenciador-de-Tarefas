@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { createTRPCRouter, publicProcedure } from "../trpc";
+import { createTRPCRouter, protectedProcedure } from "../trpc";
 import { tasks } from "../../../../database/schema";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { generateId } from "@/lib/id";
+import { TRPCError } from "@trpc/server";
 
 const taskSchema = z.object({
   title: z.string().min(1),
@@ -34,7 +35,7 @@ const formatTask = (task: TaskFromDB) => ({
 });
 
 export const taskRouter = createTRPCRouter({
-  list: publicProcedure
+  list: protectedProcedure
     .input(
       z
         .object({
@@ -46,7 +47,12 @@ export const taskRouter = createTRPCRouter({
         .optional()
     )
     .query(async ({ ctx, input }) => {
-      const allTasks = await ctx.db.select().from(tasks);
+      const userId = ctx.session.user.id;
+      const allTasks = await ctx.db
+        .select()
+        .from(tasks)
+        .where(eq(tasks.userId, userId));
+
       const sortBy = input?.sortBy ?? "createdAt";
       const sortOrder = input?.sortOrder ?? "desc";
 
@@ -65,25 +71,30 @@ export const taskRouter = createTRPCRouter({
       return sorted.map(formatTask);
     }),
 
-  getById: publicProcedure
+  getById: protectedProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ ctx, input }) => {
-      const task = await ctx.db
+      const userId = ctx.session.user.id;
+      const [task] = await ctx.db
         .select()
         .from(tasks)
-        .where(eq(tasks.id, input.id))
+        .where(and(eq(tasks.id, input.id), eq(tasks.userId, userId)))
         .limit(1);
 
-      if (task.length === 0) {
-        throw new Error("Task não encontrada");
+      if (!task) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Task não encontrada",
+        });
       }
 
-      return formatTask(task[0]);
+      return formatTask(task);
     }),
 
-  create: publicProcedure
+  create: protectedProcedure
     .input(taskSchema)
     .mutation(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id;
       const [newTask] = await ctx.db
         .insert(tasks)
         .values({
@@ -93,13 +104,14 @@ export const taskRouter = createTRPCRouter({
           status: input.status,
           priority: input.priority,
           dueDate: input.dueDate ? new Date(input.dueDate) : null,
+          userId: userId,
         })
         .returning();
 
       return formatTask(newTask);
     }),
 
-  update: publicProcedure
+  update: protectedProcedure
     .input(
       z.object({
         id: z.string(),
@@ -107,6 +119,22 @@ export const taskRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id;
+
+      // Verificar ownership
+      const [existingTask] = await ctx.db
+        .select()
+        .from(tasks)
+        .where(and(eq(tasks.id, input.id), eq(tasks.userId, userId)))
+        .limit(1);
+
+      if (!existingTask) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Task não encontrada ou você não tem permissão para editá-la",
+        });
+      }
+
       const updateData: {
         updatedAt: Date;
         title?: string;
@@ -129,20 +157,39 @@ export const taskRouter = createTRPCRouter({
       const [updatedTask] = await ctx.db
         .update(tasks)
         .set(updateData)
-        .where(eq(tasks.id, input.id))
+        .where(and(eq(tasks.id, input.id), eq(tasks.userId, userId)))
         .returning();
 
       return formatTask(updatedTask);
     }),
 
-  delete: publicProcedure
+  delete: protectedProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      await ctx.db.delete(tasks).where(eq(tasks.id, input.id));
+      const userId = ctx.session.user.id;
+
+      // Verificar ownership
+      const [existingTask] = await ctx.db
+        .select()
+        .from(tasks)
+        .where(and(eq(tasks.id, input.id), eq(tasks.userId, userId)))
+        .limit(1);
+
+      if (!existingTask) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Task não encontrada ou você não tem permissão para deletá-la",
+        });
+      }
+
+      await ctx.db
+        .delete(tasks)
+        .where(and(eq(tasks.id, input.id), eq(tasks.userId, userId)));
+
       return { success: true };
     }),
 
-  updateStatus: publicProcedure
+  updateStatus: protectedProcedure
     .input(
       z.object({
         id: z.string(),
@@ -150,13 +197,29 @@ export const taskRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id;
+
+      // Verificar ownership
+      const [existingTask] = await ctx.db
+        .select()
+        .from(tasks)
+        .where(and(eq(tasks.id, input.id), eq(tasks.userId, userId)))
+        .limit(1);
+
+      if (!existingTask) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Task não encontrada ou você não tem permissão para editá-la",
+        });
+      }
+
       const [updatedTask] = await ctx.db
         .update(tasks)
         .set({
           status: input.status,
           updatedAt: new Date(),
         })
-        .where(eq(tasks.id, input.id))
+        .where(and(eq(tasks.id, input.id), eq(tasks.userId, userId)))
         .returning();
 
       return formatTask(updatedTask);

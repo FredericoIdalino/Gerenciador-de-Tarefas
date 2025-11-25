@@ -22,13 +22,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+//ENVIO RPO BANCO DE DADOS
+
 const taskFormSchema = z.object({
   title: z.string().min(1, "Título é obrigatório"),
   description: z.string().optional(),
   status: z.enum(["todo", "in_progress", "done"]).default("todo"),
   priority: z.enum(["low", "medium", "high"]).default("medium"),
-  dueDate: z.string().optional(),
-});
+  dueDate: z.string().min(1, "Data de vencimento é obrigatória").optional(),
+}); 
+
 
 type TaskFormData = z.infer<typeof taskFormSchema>;
 
@@ -108,7 +111,7 @@ export function TaskForm({
         <form onSubmit={handleSubmit(handleFormSubmit)}>
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="title">Título *</Label>
+              <Label htmlFor="title">Título *</Label>l
               <Input
                 id="title"
                 {...register("title")}

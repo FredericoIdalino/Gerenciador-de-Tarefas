@@ -20,7 +20,7 @@ export const tasks = pgTable("tasks", {
   status: text("status").notNull().default("todo"), // todo, in_progress, done
   priority: text("priority").default("medium"), // low, medium, high
   dueDate: timestamp("due_date"),
-  userId: text("user_id").references(() => users.id, { onDelete: "cascade" }), // Será usado no Dia 2
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -56,5 +56,7 @@ export const verificationTokens = pgTable("verification_tokens", {
   identifier: text("identifier").notNull(),
   token: text("token").notNull(),
   expires: timestamp("expires").notNull(),
-});
+}, (table) => ({
+  compoundKey: { primaryKey: [table.identifier, table.token] },
+}));
 
