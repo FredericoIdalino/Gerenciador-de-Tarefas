@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "../trpc";
 import { tasks } from "../../../../database/schema";
-import { eq, and } from "drizzle-orm";
+import { eq, and, gte, lte } from "drizzle-orm";
 import { generateId } from "@/lib/id";
 import { TRPCError } from "@trpc/server";
 
@@ -41,31 +41,81 @@ export const taskRouter = createTRPCRouter({
         .object({
           status: z.enum(["todo", "in_progress", "done"]).optional(),
           priority: z.enum(["low", "medium", "high"]).optional(),
-          sortBy: z.enum(["createdAt", "dueDate"]).default("createdAt"),
+          dateFrom: z.string().optional(),
+          dateTo: z.string().optional(),
+          sortBy: z.enum(["createdAt", "dueDate", "priority", "title"]).default("createdAt"),
           sortOrder: z.enum(["asc", "desc"]).default("desc"),
         })
         .optional()
     )
     .query(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
+      
+      // Construir condições de filtro
+      const conditions = [eq(tasks.userId, userId)];
+      
+      if (input?.status) {
+        conditions.push(eq(tasks.status, input.status));
+      }
+      
+      if (input?.priority) {
+        conditions.push(eq(tasks.priority, input.priority));
+      }
+      
+      if (input?.dateFrom) {
+        const dateFrom = new Date(input.dateFrom);
+        dateFrom.setHours(0, 0, 0, 0);
+        conditions.push(gte(tasks.dueDate, dateFrom));
+      }
+      
+      if (input?.dateTo) {
+        const dateTo = new Date(input.dateTo);
+        dateTo.setHours(23, 59, 59, 999);
+        conditions.push(lte(tasks.dueDate, dateTo));
+      }
+
       const allTasks = await ctx.db
         .select()
         .from(tasks)
-        .where(eq(tasks.userId, userId));
+        .where(and(...conditions));
 
+      // Ordenação
       const sortBy = input?.sortBy ?? "createdAt";
       const sortOrder = input?.sortOrder ?? "desc";
 
       const sorted = [...allTasks].sort((a, b) => {
-        const aValue = sortBy === "dueDate" 
-          ? (a.dueDate ? new Date(a.dueDate).getTime() : a.createdAt ? new Date(a.createdAt).getTime() : 0)
-          : (a.createdAt ? new Date(a.createdAt).getTime() : 0);
-        
-        const bValue = sortBy === "dueDate"
-          ? (b.dueDate ? new Date(b.dueDate).getTime() : b.createdAt ? new Date(b.createdAt).getTime() : 0)
-          : (b.createdAt ? new Date(b.createdAt).getTime() : 0);
+        let aValue: number | string = 0;
+        let bValue: number | string = 0;
 
-        return sortOrder === "asc" ? aValue - bValue : bValue - aValue;
+        switch (sortBy) {
+          case "dueDate":
+            aValue = a.dueDate ? new Date(a.dueDate).getTime() : (a.createdAt ? new Date(a.createdAt).getTime() : 0);
+            bValue = b.dueDate ? new Date(b.dueDate).getTime() : (b.createdAt ? new Date(b.createdAt).getTime() : 0);
+            break;
+          case "createdAt":
+            aValue = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+            bValue = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+            break;
+          case "priority":
+            const priorityOrder = { high: 3, medium: 2, low: 1 };
+            aValue = a.priority ? (priorityOrder[a.priority as keyof typeof priorityOrder] || 0) : 0;
+            bValue = b.priority ? (priorityOrder[b.priority as keyof typeof priorityOrder] || 0) : 0;
+            break;
+          case "title":
+            aValue = (a.title || "").toLowerCase();
+            bValue = (b.title || "").toLowerCase();
+            break;
+        }
+
+        if (typeof aValue === "string" && typeof bValue === "string") {
+          return sortOrder === "asc" 
+            ? aValue.localeCompare(bValue)
+            : bValue.localeCompare(aValue);
+        }
+
+        return sortOrder === "asc" 
+          ? (aValue as number) - (bValue as number)
+          : (bValue as number) - (aValue as number);
       });
 
       return sorted.map(formatTask);

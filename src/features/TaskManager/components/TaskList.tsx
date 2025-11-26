@@ -2,11 +2,13 @@
 
 import { TaskCard } from "./TaskCard";
 import { TaskForm } from "./TaskForm";
+import { TaskFilters } from "./TaskFilters";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { trpc } from "@/lib/trpc/client";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useTaskStore } from "../store/taskStore";
 
 type Task = {
   id: string;
@@ -29,8 +31,19 @@ export function TaskList() {
   const [editingTask, setEditingTask] = useState<Task | null>(null);
 
   const utils = trpc.useUtils();
+  const filters = useTaskStore((state) => state.filters);
 
-  const { data: tasks, isLoading, error } = trpc.task.list.useQuery();
+  // Preparar parâmetros de filtro para o backend
+  const filterParams = {
+    ...(filters.status !== "all" && { status: filters.status }),
+    ...(filters.priority !== "all" && { priority: filters.priority }),
+    ...(filters.dateFrom && { dateFrom: filters.dateFrom }),
+    ...(filters.dateTo && { dateTo: filters.dateTo }),
+    sortBy: filters.sortBy,
+    sortOrder: filters.sortOrder,
+  };
+
+  const { data: tasks, isLoading, error } = trpc.task.list.useQuery(filterParams);
 
   const tasksArray: Task[] = Array.isArray(tasks) 
     ? tasks.map((task) => ({
@@ -156,6 +169,8 @@ export function TaskList() {
           Nova Task
         </Button>
       </div>
+
+      <TaskFilters />
 
       {tasksArray.length === 0 ? (
         <div className="text-center py-8 text-muted-foreground">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -68,8 +69,21 @@ export function TaskForm({
     watch,
   } = useForm<TaskFormData>({
     resolver: zodResolver(taskFormSchema),
-    defaultValues: task
-      ? {
+    defaultValues: {
+      title: "",
+      description: "",
+      status: "todo",
+      priority: "medium",
+      dueDate: "",
+    },
+  });
+
+  // Atualizar o formulário quando a task mudar ou o dialog abrir
+  useEffect(() => {
+    if (open) {
+      if (task) {
+        // Preencher com os dados da task sendo editada
+        reset({
           title: task.title,
           description: task.description || "",
           status: task.status,
@@ -77,15 +91,28 @@ export function TaskForm({
           dueDate: task.dueDate
             ? new Date(task.dueDate).toISOString().split("T")[0]
             : "",
-        }
-      : {
+        });
+      } else {
+        // Limpar o formulário para nova task
+        reset({
           title: "",
           description: "",
           status: "todo",
           priority: "medium",
           dueDate: "",
-        },
-  });
+        });
+      }
+    } else {
+      // Resetar quando o dialog fechar
+      reset({
+        title: "",
+        description: "",
+        status: "todo",
+        priority: "medium",
+        dueDate: "",
+      });
+    }
+  }, [task, open, reset]);
 
   const handleFormSubmit = (data: TaskFormData) => {
     onSubmit(data);
