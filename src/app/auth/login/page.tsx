@@ -107,7 +107,7 @@ export default function LoginPage() {
           </div>
 
           <div className="mt-2 text-center text-sm">
-            <Link href="/auth/reset-password" className="text-blue-600 hover:underline">
+            <Link href="/auth/forgot-password" className="text-blue-600 hover:underline">
               Esqueceu sua senha?
             </Link>
           </div>
