@@ -12,22 +12,24 @@ export default function TasksPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-end gap-2">
+      <div className="flex items-center justify-center sm:justify-end gap-2">
         <Button
           variant={viewMode === "list" ? "default" : "outline"}
           size="sm"
           onClick={() => setViewMode("list")}
+          className="flex-1 sm:flex-initial"
         >
-          <LayoutList className="h-4 w-4 mr-2" />
-          Lista
+          <LayoutList className="h-4 w-4 sm:mr-2" />
+          <span className="hidden sm:inline">Lista</span>
         </Button>
         <Button
           variant={viewMode === "kanban" ? "default" : "outline"}
           size="sm"
           onClick={() => setViewMode("kanban")}
+          className="flex-1 sm:flex-initial"
         >
-          <LayoutGrid className="h-4 w-4 mr-2" />
-          Kanban
+          <LayoutGrid className="h-4 w-4 sm:mr-2" />
+          <span className="hidden sm:inline">Kanban</span>
         </Button>
       </div>
 

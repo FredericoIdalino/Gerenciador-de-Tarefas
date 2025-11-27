@@ -15,20 +15,34 @@ export function Header() {
 
   return (
     <header className="border-b">
-      <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-        <Link href="/dashboard">
-          <h1 className="text-2xl font-bold">Gerenciador de Tarefas</h1>
-        </Link>
-        <nav className="flex items-center gap-4">
-          <Link href="/dashboard/tasks">
-            <Button variant="ghost">Tasks</Button>
-          </Link>
+      <div className="container mx-auto px-4 py-3 sm:py-4">
+        <div className="flex items-center justify-between gap-2">
           <Link href="/dashboard">
-            <Button variant="ghost">Dashboard</Button>
+            <h1 className="text-lg sm:text-xl md:text-2xl font-bold truncate">
+              Gerenciador de Tarefas
+            </h1>
           </Link>
-          <ThemeToggle />
-          <UserMenu />
-        </nav>
+          <nav className="flex items-center gap-1 sm:gap-2 md:gap-4">
+            <Link href="/dashboard/tasks">
+              <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
+                Tasks
+              </Button>
+              <Button variant="ghost" size="icon" className="sm:hidden" aria-label="Tasks">
+                📋
+              </Button>
+            </Link>
+            <Link href="/dashboard">
+              <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
+                Dashboard
+              </Button>
+              <Button variant="ghost" size="icon" className="sm:hidden" aria-label="Dashboard">
+                📊
+              </Button>
+            </Link>
+            <ThemeToggle />
+            <UserMenu />
+          </nav>
+        </div>
       </div>
     </header>
   );

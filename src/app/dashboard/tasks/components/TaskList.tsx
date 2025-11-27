@@ -3,6 +3,7 @@
 import { TaskCard } from "./TaskCard";
 import { TaskForm } from "./TaskForm";
 import { TaskFilters } from "./TaskFilters";
+import { DeleteTaskDialog } from "./DeleteTaskDialog";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { trpc } from "@/lib/trpc/client";
@@ -29,6 +30,8 @@ const parseDate = (date: Date | string | null): Date | null => {
 export function TaskList() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [taskToDelete, setTaskToDelete] = useState<{ id: string; title: string } | null>(null);
 
   const utils = trpc.useUtils();
   const filters = useTaskStore((state) => state.filters);
@@ -102,8 +105,16 @@ export function TaskList() {
   };
 
   const handleDelete = (id: string) => {
-    if (confirm("Tem certeza que deseja deletar esta task?")) {
-      deleteTask.mutate({ id });
+    const task = tasksArray.find((t) => t.id === id);
+    setTaskToDelete({ id, title: task?.title || "" });
+    setDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = () => {
+    if (taskToDelete) {
+      deleteTask.mutate({ id: taskToDelete.id });
+      setDeleteDialogOpen(false);
+      setTaskToDelete(null);
     }
   };
 
@@ -179,7 +190,7 @@ export function TaskList() {
 
   return (
     <div className="space-y-4 animate-in fade-in duration-300">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold">Tasks</h2>
           {tasksArray.length > 0 && (
@@ -193,7 +204,7 @@ export function TaskList() {
             setEditingTask(null);
             setIsFormOpen(true);
           }}
-          className="shadow-sm hover:shadow-md transition-shadow"
+          className="shadow-sm hover:shadow-md transition-shadow w-full sm:w-auto"
         >
           <Plus className="h-4 w-4 mr-2" />
           Nova Task
@@ -223,7 +234,7 @@ export function TaskList() {
           </Button>
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {tasksArray.map((task, index) => (
             <div
               key={task.id}
@@ -252,6 +263,13 @@ export function TaskList() {
         onSubmit={handleFormSubmit}
         task={editingTask}
         isLoading={createTask.isPending || updateTask.isPending}
+      />
+
+      <DeleteTaskDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={confirmDelete}
+        taskTitle={taskToDelete?.title}
       />
     </div>
   );

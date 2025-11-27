@@ -49,11 +49,11 @@ export function KanbanColumn({
   const filteredTasks = tasks.filter((task) => task.status === status);
 
   return (
-    <div className="flex flex-col h-full min-h-[500px]">
+    <div className="flex flex-col h-full min-h-[400px] sm:min-h-[500px]">
       <Card className="flex-1 flex flex-col shadow-lg border-2">
-        <CardHeader className="pb-3">
+        <CardHeader className="pb-3 px-3 sm:px-6">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-lg font-semibold">
+            <CardTitle className="text-base sm:text-lg font-semibold">
               {config.label}
             </CardTitle>
             <Badge className={config.color}>
@@ -61,7 +61,7 @@ export function KanbanColumn({
             </Badge>
           </div>
         </CardHeader>
-        <CardContent className="flex-1 overflow-y-auto space-y-4">
+        <CardContent className="flex-1 overflow-y-auto space-y-3 sm:space-y-4 px-3 sm:px-6">
           {filteredTasks.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground text-sm">
               Nenhuma task nesta coluna

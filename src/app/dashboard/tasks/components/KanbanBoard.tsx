@@ -3,6 +3,7 @@
 import { KanbanColumn } from "./KanbanColumn";
 import { TaskForm } from "./TaskForm";
 import { TaskFilters } from "./TaskFilters";
+import { DeleteTaskDialog } from "./DeleteTaskDialog";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { trpc } from "@/lib/trpc/client";
@@ -29,6 +30,8 @@ const parseDate = (date: Date | string | null): Date | null => {
 export function KanbanBoard() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [taskToDelete, setTaskToDelete] = useState<{ id: string; title: string } | null>(null);
 
   const utils = trpc.useUtils();
   const filters = useTaskStore((state) => state.filters);
@@ -102,8 +105,16 @@ export function KanbanBoard() {
   };
 
   const handleDelete = (id: string) => {
-    if (confirm("Tem certeza que deseja deletar esta task?")) {
-      deleteTask.mutate({ id });
+    const task = tasksArray.find((t) => t.id === id);
+    setTaskToDelete({ id, title: task?.title || "" });
+    setDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = () => {
+    if (taskToDelete) {
+      deleteTask.mutate({ id: taskToDelete.id });
+      setDeleteDialogOpen(false);
+      setTaskToDelete(null);
     }
   };
 
@@ -158,13 +169,14 @@ export function KanbanBoard() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <h2 className="text-2xl font-bold">Kanban Board</h2>
         <Button
           onClick={() => {
             setEditingTask(null);
             setIsFormOpen(true);
           }}
+          className="w-full sm:w-auto"
         >
           <Plus className="h-4 w-4 mr-2" />
           Nova Task
@@ -173,7 +185,7 @@ export function KanbanBoard() {
 
       <TaskFilters />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
         <KanbanColumn
           status="todo"
           tasks={tasksArray}
@@ -208,6 +220,13 @@ export function KanbanBoard() {
         onSubmit={handleFormSubmit}
         task={editingTask}
         isLoading={createTask.isPending || updateTask.isPending}
+      />
+
+      <DeleteTaskDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={confirmDelete}
+        taskTitle={taskToDelete?.title}
       />
     </div>
   );

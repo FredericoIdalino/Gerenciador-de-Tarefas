@@ -125,7 +125,7 @@ export function TaskCard({ task, onEdit, onDelete, onStatusChange }: TaskCardPro
               onChange={(e) =>
                 onStatusChange(task.id, e.target.value as Task["status"])
               }
-              className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all"
+              className="flex h-9 flex-1 min-w-0 rounded-md border border-input bg-background px-2 sm:px-3 py-1 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all"
               aria-label="Alterar status da task"
             >
               <option value="todo">A fazer</option>
@@ -136,7 +136,7 @@ export function TaskCard({ task, onEdit, onDelete, onStatusChange }: TaskCardPro
               variant="ghost"
               size="icon"
               onClick={() => onEdit(task)}
-              className="hover:bg-primary/10 transition-colors"
+              className="hover:bg-primary/10 transition-colors flex-shrink-0"
               aria-label="Editar task"
             >
               <Edit className="h-4 w-4" />
@@ -145,7 +145,7 @@ export function TaskCard({ task, onEdit, onDelete, onStatusChange }: TaskCardPro
               variant="ghost"
               size="icon"
               onClick={() => onDelete(task.id)}
-              className="hover:bg-destructive/10 transition-colors"
+              className="hover:bg-destructive/10 transition-colors flex-shrink-0"
               aria-label="Deletar task"
             >
               <Trash2 className="h-4 w-4 text-destructive" />

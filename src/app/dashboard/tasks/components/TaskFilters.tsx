@@ -26,15 +26,15 @@ export function TaskFilters() {
     filters.dateTo !== null;
 
   return (
-    <div className="space-y-4 p-4 border rounded-lg bg-card">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold">Filtros e Ordenação</h3>
+    <div className="space-y-4 p-3 sm:p-4 border rounded-lg bg-card">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <h3 className="text-base sm:text-lg font-semibold">Filtros e Ordenação</h3>
         {hasActiveFilters && (
           <Button
             variant="ghost"
             size="sm"
             onClick={resetFilters}
-            className="text-muted-foreground"
+            className="text-muted-foreground w-full sm:w-auto"
           >
             <X className="h-4 w-4 mr-1" />
             Limpar filtros
