@@ -23,7 +23,6 @@ export const authRouter = createTRPCRouter({
   register: publicProcedure
     .input(registerSchema)
     .mutation(async ({ ctx, input }) => {
-      // Verificar se email já existe
       const [existingUser] = await ctx.db
         .select()
         .from(users)
@@ -96,7 +95,6 @@ export const authRouter = createTRPCRouter({
   forgotPassword: publicProcedure
     .input(z.object({ email: z.string().email("Email inválido") }))
     .mutation(async ({ ctx, input }) => {
-      // Verificar se o usuário existe
       const [user] = await ctx.db
         .select()
         .from(users)

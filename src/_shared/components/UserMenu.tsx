@@ -55,7 +55,7 @@ export function UserMenu() {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => router.push("/app/profile")}>
+        <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
           Perfil
         </DropdownMenuItem>
         <DropdownMenuSeparator />

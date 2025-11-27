@@ -4,7 +4,12 @@ import { ZodError } from "zod";
 import { auth } from "../auth/config";
 
 export const createTRPCContext = async () => {
-  const session = await auth();
+  let session = null;
+  try {
+    session = await auth();
+  } catch (error) {
+    console.error('Erro ao obter sessão:', error);
+  }
   return {
     db,
     session,

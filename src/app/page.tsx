@@ -1,6 +1,30 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Gerenciador de Tarefas - Sistema Moderno de Gestão",
+  description: "Gerencie suas tarefas de forma eficiente com nosso sistema moderno construído com T3 Stack. Organize, filtre e visualize suas tarefas em lista ou Kanban.",
+  keywords: ["tarefas", "gestão", "produtividade", "kanban", "todo", "T3 Stack"],
+  authors: [{ name: "Gerenciador de Tarefas" }],
+  openGraph: {
+    title: "Gerenciador de Tarefas - Sistema Moderno de Gestão",
+    description: "Gerencie suas tarefas de forma eficiente com nosso sistema moderno construído com T3 Stack.",
+    type: "website",
+    locale: "pt_BR",
+    siteName: "Gerenciador de Tarefas",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Gerenciador de Tarefas - Sistema Moderno de Gestão",
+    description: "Gerencie suas tarefas de forma eficiente com nosso sistema moderno construído com T3 Stack.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
 
 export default function HomePage() {
   return (
@@ -32,7 +56,7 @@ export default function HomePage() {
             <Link href="/auth/register">
               <Button size="lg">Começar agora</Button>
             </Link>
-            <Link href="/app/tasks">
+            <Link href="/dashboard/tasks">
               <Button size="lg" variant="outline">
                 Ver tasks
               </Button>

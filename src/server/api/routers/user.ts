@@ -8,6 +8,13 @@ import { TRPCError } from "@trpc/server";
 export const userRouter = createTRPCRouter({
   getProfile: protectedProcedure.query(async ({ ctx }) => {
     const userId = ctx.session.user.id;
+    
+    if (!userId) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "ID do usuário não encontrado na sessão",
+      });
+    }
 
     const [user] = await ctx.db
       .select({
@@ -41,6 +48,13 @@ export const userRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
+      
+      if (!userId) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "ID do usuário não encontrado na sessão",
+        });
+      }
 
       const updateData: {
         name?: string;
@@ -83,6 +97,13 @@ export const userRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
+      
+      if (!userId) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "ID do usuário não encontrado na sessão",
+        });
+      }
 
       // Buscar usuário com senha
       const [user] = await ctx.db
@@ -98,7 +119,6 @@ export const userRouter = createTRPCRouter({
         });
       }
 
-      // Verificar senha atual
       const isValidPassword = await bcrypt.compare(
         input.currentPassword,
         user.password
@@ -128,6 +148,13 @@ export const userRouter = createTRPCRouter({
 
   getStats: protectedProcedure.query(async ({ ctx }) => {
     const userId = ctx.session.user.id;
+    
+    if (!userId) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "ID do usuário não encontrado na sessão",
+      });
+    }
 
     const allTasks = await ctx.db
       .select()

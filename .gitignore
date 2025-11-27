@@ -37,5 +37,5 @@ yarn-error.log*
 next-env.d.ts
 
 # drizzle
-/database/migrations
+# /database/migrations (mantido no Git para deploy)
 

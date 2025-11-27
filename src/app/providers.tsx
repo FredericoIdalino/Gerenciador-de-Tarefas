@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { trpc } from "@/lib/trpc/client";
 import { httpLink } from "@trpc/client";
 import { SessionProvider } from "next-auth/react";
+import { ThemeProvider } from "next-themes";
 
 function getBaseUrl() {
   if (typeof window !== "undefined") return "";
@@ -36,9 +37,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <SessionProvider>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        disableTransitionOnChange={false}
+      >
       <trpc.Provider client={trpcClient} queryClient={queryClient}>
         <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
       </trpc.Provider>
+      </ThemeProvider>
     </SessionProvider>
   );
 }

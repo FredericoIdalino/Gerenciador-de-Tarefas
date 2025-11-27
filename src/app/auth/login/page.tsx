@@ -48,7 +48,7 @@ export default function LoginPage() {
       }
 
       toast.success("Login realizado com sucesso!");
-      router.push("/app");
+      router.push("/dashboard");
       router.refresh();
     } catch (error) {
       toast.error("Erro ao fazer login");

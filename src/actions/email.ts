@@ -24,9 +24,8 @@ const getNodemailerTransporter = () => {
       user: env.SMTP_USER,
       pass: env.SMTP_PASS,
     },
-    // Adicionar opções para melhor compatibilidade
     tls: {
-      rejectUnauthorized: false, // Para desenvolvimento/testes
+      rejectUnauthorized: false,
     },
   });
 };
@@ -91,7 +90,6 @@ export async function sendPasswordResetEmail({
   const transporter = getNodemailerTransporter();
   
   if (!transporter) {
-    // Se não estiver configurado, apenas logar (para desenvolvimento)
     console.log("⚠️ SMTP não configurado. Email de recuperação de senha (desenvolvimento):");
     console.log("Para:", email);
     console.log("Token:", token);

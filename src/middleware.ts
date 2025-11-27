@@ -7,7 +7,7 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Rotas protegidas
-  const isProtectedRoute = pathname.startsWith("/app") || pathname.startsWith("/tasks");
+  const isProtectedRoute = pathname.startsWith("/dashboard");
 
   // Rotas públicas de autenticação
   const isAuthRoute = pathname.startsWith("/auth");
@@ -19,9 +19,8 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Se estiver autenticado e tentar acessar página de login/registro, redirecionar para app
   if (isAuthRoute && session && (pathname === "/auth/login" || pathname === "/auth/register")) {
-    return NextResponse.redirect(new URL("/app", request.url));
+    return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
   return NextResponse.next();

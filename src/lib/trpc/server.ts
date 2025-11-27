@@ -3,6 +3,12 @@ import { createTRPCContext } from "@/server/api/trpc";
 import { appRouter } from "@/server/api/root";
 
 export const getApi = async () => {
-  return appRouter.createCaller(await createTRPCContext());
+  try {
+    const ctx = await createTRPCContext();
+    return appRouter.createCaller(ctx);
+  } catch (error) {
+    console.error('Erro ao criar contexto tRPC:', error);
+    throw error;
+  }
 };
 

@@ -51,7 +51,13 @@ export const taskRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
       
-      // Construir condições de filtro
+      if (!userId) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "ID do usuário não encontrado na sessão",
+        });
+      }
+      
       const conditions = [eq(tasks.userId, userId)];
       
       if (input?.status) {
@@ -125,6 +131,12 @@ export const taskRouter = createTRPCRouter({
     .input(z.object({ id: z.string() }))
     .query(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
+      if (!userId) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "ID do usuário não encontrado na sessão",
+        });
+      }
       const [task] = await ctx.db
         .select()
         .from(tasks)
@@ -145,6 +157,12 @@ export const taskRouter = createTRPCRouter({
     .input(taskSchema)
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
+      if (!userId) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "ID do usuário não encontrado na sessão",
+        });
+      }
       const [newTask] = await ctx.db
         .insert(tasks)
         .values({
@@ -170,8 +188,13 @@ export const taskRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
+      if (!userId) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "ID do usuário não encontrado na sessão",
+        });
+      }
 
-      // Verificar ownership
       const [existingTask] = await ctx.db
         .select()
         .from(tasks)
@@ -217,8 +240,13 @@ export const taskRouter = createTRPCRouter({
     .input(z.object({ id: z.string() }))
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
+      if (!userId) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "ID do usuário não encontrado na sessão",
+        });
+      }
 
-      // Verificar ownership
       const [existingTask] = await ctx.db
         .select()
         .from(tasks)
@@ -248,8 +276,13 @@ export const taskRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
+      if (!userId) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "ID do usuário não encontrado na sessão",
+        });
+      }
 
-      // Verificar ownership
       const [existingTask] = await ctx.db
         .select()
         .from(tasks)
